@@ -59,7 +59,7 @@ for i = 1:numel(uklady)
     % E2 przy dużych krokach: czy rozwiązanie zostaje ograniczone
     for h = [0.5 1 2 5]
         [~, Y] = e2(u.T, h);
-        fprintf('E2, h = %3.1f: max|y| = %.3f (wzorcowe: %.3f)\n', ...
+        fprintf('E2, h = %3.1f: największe |x|,|y|,|z| = %.2f (we wzorcu %.2f)\n', ...
             h, max(abs(Y(:))), max(abs(Y_wz(:))));
     end
 
@@ -81,10 +81,12 @@ for i = 1:numel(uklady)
         figure('Name', 'Uklad a: dlugi przedzial');
         for k = [0.99 1.01]
             [t, Y] = ab4(40 * u.T, k * h_teo_AB4);
-            semilogy(t, max(abs(Y - u.y_rown'), [], 2));
+            odl = max(abs(Y - u.y_rown'), [], 2); % odległość od punktu równowagi
+            semilogy(t, movmax(odl, 50), 'LineWidth', 1.5); % obwiednia, bez drgań co krok
             hold on
         end
-        grid on; xlabel('t'); ylabel('max|y - y_{rown}|');
+        grid on; set(gca, 'XMinorGrid', 'off', 'YMinorGrid', 'off');
+        xlabel('t'); ylabel('max|y - y_{rown}|');
         legend('h = 0,99 h_{max}', 'h = 1,01 h_{max}');
         title('Układ (a): AB4 na długim przedziale');
     end
@@ -106,7 +108,8 @@ for i = 1:numel(uklady)
 
     figure('Name', ['Uklad ' u.nazwa ': dokladnosc']);
     loglog(kroki_AB4, bl_AB4, 'o-', kroki_E2, bl_E2, 's-', 'LineWidth', 1.2);
-    grid on; xlabel('h'); ylabel('\delta(h)');
+    grid on; set(gca, 'XMinorGrid', 'off', 'YMinorGrid', 'off');
+    xlabel('h'); ylabel('\delta(h)');
     legend(sprintf('AB4 (rząd %.2f)', p_AB4), sprintf('E2 (rząd %.2f)', p_E2), ...
         'Location', 'southeast');
     title(sprintf('Układ (%s): błąd maksymalny na [0, %g]', u.nazwa, u.T_dokl));
