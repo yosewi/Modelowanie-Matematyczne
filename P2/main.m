@@ -37,24 +37,40 @@ for i = 1:numel(uklady)
     legend('x(t)', 'y(t)', 'z(t)');
     title(['Układ (' u.nazwa '): rozwiązanie wzorcowe (ode45, tol = 10^{-12})']);
 
-    % Wartości własne jakobianu w punkcie równowagi
-    lambda_rown = eig(u.J(0, u.y_rown));
-    fprintf('Punkt równowagi: [%.4f  %.4f  %.4f]\n', u.y_rown);
-    fprintf('Wartości własne jakobianu w punkcie równowagi:\n');
-    fprintf('   %8.4f %+8.4fj\n', [real(lambda_rown) imag(lambda_rown)]');
+    % Wartości własne jakobianu w każdej chwili trajektorii i h_max w czasie
+    [t, hm, L] = h_max_w_czasie(u, a_AB4, b_AB4, 201);
+    h_max_AB4 = min(hm); % krok, który jest w obszarze w każdej chwili
+    h_max_E2 = h_max_teoretyczne(a_E2, b_E2, L(:), 5);
+    fprintf('h_max AB4 = %.4f, h_max E2 = %g (sprawdzane do 5)\n', h_max_AB4, h_max_E2);
+    h_mniejszy = 0.9 * h_max_AB4;
+    h_wiekszy = 1.25 * h_max_AB4;
 
-    % Teoretyczny maksymalny krok
-    h_teo_AB4 = h_max_teoretyczne(a_AB4, b_AB4, lambda_rown);
-    h_teo_E2 = h_max_teoretyczne(a_E2, b_E2, lambda_rown);
-    fprintf('h_max teoretyczne (punkt równowagi): AB4 = %.4f, E2 = %g\n', ...
-        h_teo_AB4, h_teo_E2);
+    % Stabilność w czasie: h_max(t) i to, czy dla danego h jesteśmy w obszarze
+    figure('Name', ['Uklad ' u.nazwa ': stabilnosc w czasie']);
+    subplot(2, 1, 1);
+    plot(t, hm, 'b-', 'LineWidth', 1.2);
+    hold on
+    plot([0 u.T], h_mniejszy*[1 1], 'k--', [0 u.T], h_wiekszy*[1 1], 'k:');
+    grid on; xlabel('t'); ylabel('h_{max}(t)');
+    ylim([0 3*h_max_AB4]);
+    legend('h_{max}(t) dla AB4', sprintf('h = %.3f', h_mniejszy), sprintf('h = %.3f', h_wiekszy));
+    title(sprintf('Układ (%s): największy stabilny krok w każdej chwili', u.nazwa));
+    subplot(2, 1, 2);
+    plot(t, modul_w_czasie(a_AB4, b_AB4, L, h_mniejszy), 'b-', ...
+        t, modul_w_czasie(a_AB4, b_AB4, L, h_wiekszy), 'r-', ...
+        t, modul_w_czasie(a_E2, b_E2, L, 1), 'g-', [0 u.T], [1 1], 'k--', 'LineWidth', 1.2);
+    grid on; xlabel('t'); ylabel('max |\zeta|');
+    legend(sprintf('AB4, h = %.3f', h_mniejszy), sprintf('AB4, h = %.3f', h_wiekszy), ...
+        'E2, h = 1', 'granica 1');
+    title('Największy moduł pierwiastka (powyżej 1 = poza obszarem)');
 
-    % h*lambda na tle obszaru AB4
-    figure('Name', ['Uklad ' u.nazwa ': h*lambda']);
-    rysuj_obszar_stabilnosci(a_AB4, b_AB4, [-1 0.4], [-1 1], ...
-        sprintf('AB4, układ (%s): h\\lambda dla h = %.3f', u.nazwa, h_teo_AB4));
-    plot(real(h_teo_AB4*lambda_rown), imag(h_teo_AB4*lambda_rown), 'rx', ...
-        'MarkerSize', 10, 'LineWidth', 2);
+    % h*lambda(t) na obszarach stabilności
+    figure('Name', ['Uklad ' u.nazwa ': h*lambda(t)']);
+    subplot(1, 2, 1);
+    rysuj_hlambda(a_AB4, b_AB4, L, h_wiekszy, [-1 0.4], [-1 1], ...
+        sprintf('AB4, h = %.3f', h_wiekszy));
+    subplot(1, 2, 2);
+    rysuj_hlambda(a_E2, b_E2, L, 1, [-1.5 1.5], [-1.5 1.5], 'E2, h = 1');
 
     % E2 przy dużych krokach: czy rozwiązanie zostaje ograniczone
     for h = [0.5 1 2 5]
@@ -63,9 +79,9 @@ for i = 1:numel(uklady)
             h, max(abs(Y(:))), max(abs(Y_wz(:))));
     end
 
-    % AB4 poniżej i powyżej teoretycznego h_max
-    figure('Name', ['Uklad ' u.nazwa ': AB4 przy granicy stabilnosci']);
-    kroki = [0.95 1.1] * h_teo_AB4;
+    % AB4 dla kroku mniejszego i większego od h_max
+    figure('Name', ['Uklad ' u.nazwa ': AB4 dla dwoch krokow']);
+    kroki = [h_mniejszy, h_wiekszy];
     for k = 1:2
         [t, Y] = ab4(u.T, kroki(k));
         subplot(2, 1, k);
@@ -73,22 +89,6 @@ for i = 1:numel(uklady)
         grid on; xlabel('t'); ylabel('x(t)');
         legend('wzorcowe', 'AB4');
         title(sprintf('Układ (%s), AB4, h = %.3f', u.nazwa, kroki(k)));
-    end
-
-    % Odległość od punktu równowagi dla h tuż poniżej i tuż powyżej h_max z teorii
-    % (tylko (a), bo w (b) rozwiązanie nie zbiega do punktu równowagi)
-    if u.nazwa == 'a'
-        figure('Name', 'Uklad a: dlugi przedzial');
-        for k = [0.99 1.01]
-            [t, Y] = ab4(40 * u.T, k * h_teo_AB4);
-            odl = max(abs(Y - u.y_rown'), [], 2); % odległość od punktu równowagi
-            semilogy(t, movmax(odl, 50), 'LineWidth', 1.5); % obwiednia, bez drgań co krok
-            hold on
-        end
-        grid on; set(gca, 'XMinorGrid', 'off', 'YMinorGrid', 'off');
-        xlabel('t'); ylabel('max|y - y_{rown}|');
-        legend('h = 0,99 h_{max}', 'h = 1,01 h_{max}');
-        title('Układ (a): AB4 na długim przedziale');
     end
 
     % E2 przy dużym kroku

@@ -7,7 +7,9 @@ function h = h_max_teoretyczne(a, b, lambda, h_gora)
 
 if nargin < 4, h_gora = 10; end
 
-lambda = lambda(abs(lambda) > 1e-10); % pomijamy zerowe wartości własne
+% bierzemy tylko wartości własne z Re < 0: gdzie Re >= 0, rozwiązanie
+% dokładne samo nie maleje, więc nie wymagamy tego od metody
+lambda = lambda(real(lambda) < -1e-10); % -1e-10: zera numeryczne traktujemy jak 0
 
 % czy dla kroku h wszystkie wartości własne są stabilne
 stabilna = @(h) all(arrayfun(@(l) max_pierwiastek(a, b, h*l), lambda) < 1 + 1e-9);

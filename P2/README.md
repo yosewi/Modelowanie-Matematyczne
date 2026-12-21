@@ -33,13 +33,11 @@ Na pierwszym wykresie wychodzi, że AB4 ma mały obszar przy zerze (na osi rzecz
 
 Krok 3: układy (a.m i b.m)
 
-main.m tworzy układy przez a(50, 20) i b(50, 10). Każdy zwraca strukturę u: równania u.f, jakobian u.J, warunek początkowy u.y0, przedziały czasu u.T i u.T_dokl oraz punkt równowagi u.y_rown. v w równaniach to wektor $[x;\ y;\ z]$.
+main.m tworzy układy przez a(50, 20) i b(50, 10). Każdy zwraca strukturę u: równania u.f, jakobian u.J, warunek początkowy u.y0 oraz przedziały czasu u.T i u.T_dokl. v w równaniach to wektor $[x;\ y;\ z]$.
 
-Przedziałów czasu treść nie podaje, więc dobraliśmy je sami. W (a) rozwiązanie od ok. $t = 30$ stoi w punkcie równowagi, więc $T = 50$, a błąd metody powstaje do ok. $t = 20$, więc dokładność badamy na $T_{dokl} = 20$. W (b) układ drga z okresem ok. 10, więc $T = 50$ to ok. 5 okresów, a dokładność badamy na jednym okresie, bo na dłuższym E2 tłumi drgania i nie widać rzędu.
+Przedziałów czasu treść nie podaje, więc dobraliśmy je sami. W (a) rozwiązanie robi kilka wygasających drgań i od ok. $t = 30$ już się nie zmienia, więc $T = 50$, a błąd metody powstaje do ok. $t = 20$, więc dokładność badamy na $T_{dokl} = 20$. W (b) układ drga z okresem ok. 10, więc $T = 50$ to ok. 5 okresów, a dokładność badamy na jednym okresie, bo na dłuższym E2 tłumi drgania i nie widać rzędu.
 
 Jakobian $J = \partial f / \partial y$ to macierz pochodnych cząstkowych: wiersz to równanie, kolumna to zmienna ($x$, $y$, $z$). Potrzebujemy go do analizy stabilności (krok 5).
-
-Punkt równowagi to miejsce, gdzie $f = 0$. W (a) rozwiązanie do niego zbiega, więc bierzemy stan w chwili $T$ z rozwiązania wzorcowego i doprecyzowujemy go funkcją fsolve, która rozwiązuje $f(y) = 0$. W (b) tak się nie da, bo rozwiązanie cały czas krąży, a punktów równowagi jest nieskończenie wiele ($z = 4$, $y = 10 + 3x$). Bierzemy ten, który leży na naszej trajektorii: z dwóch pierwszych równań $(xy)' = 0$, więc $xy = 2 \cdot 7 = 14$, i wychodzi $3x^2 + 10x - 14 = 0$.
 
 
 Krok 4: metody
@@ -57,22 +55,24 @@ $$G(y) = y - y_{n-2} - 2h f(t_n, y) = 0$$
 funkcją fsolve z MATLAB-a, która rozwiązuje układy równań nieliniowych. Startuje z poprzedniej wartości $y_{n-1}$, bo jest blisko szukanej. Pierwszy krok $y_1$ liczymy zwykłym niejawnym Eulerem.
 
 
-Krok 5: rozwiązanie wzorcowe i wartości własne
+Krok 5: stabilność zmienna w czasie
 
 rozwiazanie_wzorcowe.m to ode45 z tolerancją $10^{-12}$. Traktujemy go jako prawdziwe rozwiązanie i z nim porównujemy wyniki metod.
 
-Nasze układy są nieliniowe, więc nie ma jednego $\lambda$. Blisko punktu równowagi $y_r$ mamy $f(y) \approx J(y_r)\,(y - y_r)$, czyli układ zachowuje się prawie jak liniowy, a wartości własne jakobianu grają rolę $\lambda$. main.m liczy je przez eig(u.J(0, u.y_rown)).
+Nasze układy są nieliniowe, więc nie ma jednego $\lambda$. W każdym punkcie rozwiązania $y(t)$ układ zachowuje się lokalnie prawie jak liniowy, a rolę $\lambda$ grają wartości własne jakobianu $J(y(t))$. Jakobian w każdej chwili jest inny, więc punkty $h\lambda_i(t)$ przesuwają się po płaszczyźnie: w jednych chwilach są w obszarze stabilności, w innych nie. Dlatego sprawdzamy całe rozwiązanie, a nie jeden punkt.
 
-h_max_teoretyczne.m szuka największego $h$, przy którym wszystkie $h\lambda_i$ leżą w obszarze stabilności, czyli max_pierwiastek daje wynik poniżej 1. Najpierw sprawdza $h$ co 0,01, aż trafi na niestabilne, a potem zawęża granicę bisekcją. Wartość własną 0 z układu (b) pomija, bo dla $h\lambda = 0$ zawsze jest pierwiastek $z = 1$. Dla E2 nic nie jest niestabilne, więc zwraca Inf.
+h_max_w_czasie.m bierze 201 chwil od 0 do $T$, w każdej liczy jakobian w punkcie rozwiązania wzorcowego i jego wartości własne, a potem h_max_teoretyczne.m szuka największego $h$, przy którym wszystkie $h\lambda_i(t)$ leżą w obszarze (najpierw sprawdza $h$ co 0,003, a potem zawęża granicę bisekcją). Wychodzi $h_{max}(t)$, czyli największy stabilny krok w danej chwili. Krok, który jest stabilny przez cały czas, to najmniejsza z tych wartości: $h_{max} = \min_t h_{max}(t)$.
 
-Na wykresie z obszarem AB4 czerwone krzyżyki to $h\lambda_i$ dla $h = h_{max}$. Leżą na brzegu, czyli dokładnie tam, gdzie powinny.
+Wartości własne z $\mathrm{Re}\,\lambda \ge 0$ pomijamy, bo w tych kierunkach prawdziwe rozwiązanie samo nie maleje, więc nie wymagamy tego od metody. Bardzo małe części rzeczywiste (do $10^{-10}$) traktujemy jak zero.
+
+modul_w_czasie.m robi to samo z drugiej strony: dla ustalonego $h$ liczy w każdej chwili największy moduł pierwiastka. Poniżej 1 znaczy, że w tej chwili krok jest w obszarze, a powyżej 1, że jest poza nim. Na wykresie "stabilność w czasie" są oba wykresy: u góry $h_{max}(t)$ z liniami dla dwóch badanych kroków ($0{,}9\,h_{max}$ i $1{,}25\,h_{max}$), a na dole moduł pierwiastka w czasie dla tych kroków (AB4) i dla $h = 1$ (E2).
+
+rysuj_hlambda.m pokazuje wszystkie punkty $h\lambda_i(t)$ z całego czasu na tle obszaru stabilności: zielone są w obszarze, czerwone poza nim, szare to wartości z $\mathrm{Re}\,\lambda \ge 0$.
 
 
 Krok 6: sprawdzenie na symulacjach
 
-Teoretyczne $h_{max}$ sprawdzamy, puszczając metody na prawdziwym układzie. E2 puszczamy dla $h = 0{,}5;\ 1;\ 2;\ 5$ i wypisujemy największą wartość rozwiązania. Zostaje ona na poziomie rozwiązania wzorcowego, więc metoda się nie rozbiega. AB4 rysujemy przy $0{,}95\,h_{max}$ (stabilnie) i $1{,}1\,h_{max}$ (rozbiega się), a E2 przy $h = 1$. Dla AB4 bierzemy 1,1, a nie wartość tuż nad granicą, bo tuż nad nią błąd rośnie bardzo powoli i na przedziale $T$ nie zdążyłby urosnąć.
-
-W (a) dodatkowo rysujemy odległość od punktu równowagi dla AB4 przy $0{,}99$ i $1{,}01$ teoretycznego $h_{max}$ na przedziale $40T$. Poniżej granicy rozwiązanie zbiega do punktu równowagi, a powyżej już nie: zostaje w nim oscylacja rzędu 1. Teoria wyznacza więc granicę dokładnie.
+E2 puszczamy dla $h = 0{,}5;\ 1;\ 2;\ 5$ i wypisujemy największą wartość rozwiązania. Zostaje ona na poziomie rozwiązania wzorcowego, więc metoda się nie rozbiega. AB4 rysujemy przy $0{,}9\,h_{max}$ (cały czas w obszarze) i $1{,}25\,h_{max}$ (część czasu poza obszarem), a E2 przy $h = 1$.
 
 
 Krok 7: dokładność
@@ -84,8 +84,8 @@ badanie_dokladnosci.m dla każdego $h$ puszcza metodę, liczy największą róż
 
 Wyniki
 
-Układ (a): punkt równowagi $(2{,}98;\ 2{,}18;\ 2{,}35)$, wartości własne $-0{,}31 \pm 0{,}90j$ i $-0{,}32$. $h_{max}$ dla AB4 z teorii 0,3875. Symulacje to potwierdzają: przy kroku o 1% większym rozwiązanie AB4 nie zbiega już do punktu równowagi. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,97.
+Układ (a): wszystkie wartości własne wzdłuż rozwiązania mają $\mathrm{Re}\,\lambda < 0$. $h_{max}(t)$ zaczyna od ok. 0,65, w okolicy $t = 4$ spada do 0,3603 i ustala się na 0,3875, więc $h_{max} = 0{,}3603$. Przy $0{,}9\,h_{max} = 0{,}324$ AB4 daje dobre rozwiązanie, a przy $1{,}25\,h_{max} = 0{,}450$ jest poza obszarem przez 95% czasu i wybucha ok. $t = 40$. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,97.
 
-Układ (b): punkt równowagi $(1{,}06;\ 13{,}19;\ 4)$, wartości własne $0$ i $\pm 0{,}64j$. $h_{max}$ dla AB4 z teorii 0,6721. Przy $0{,}95\,h_{max}$ AB4 jest stabilna, przy $1{,}1\,h_{max}$ rozwiązanie wybucha. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,96.
+Układ (b): para wartości własnych okresowo zmienia znak części rzeczywistej, więc $h_{max}(t)$ faluje razem z drganiami i raz na okres spada do 0,4654, więc $h_{max} = 0{,}4654$. Przy $0{,}9\,h_{max} = 0{,}419$ AB4 jest stabilna, a przy $1{,}25\,h_{max} = 0{,}582$ wychodzi z obszaru tylko w krótkich oknach w każdym okresie (26% czasu), więc się nie rozbiega, ale traci dokładność. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,96.
 
-W sumie AB4 jest dokładna, ale wymaga małego kroku. E2 jest stabilna przy każdym kroku, ale mało dokładna, a w (b) tłumi drgania, które powinny trwać. Teoria i symulacje się zgadzają. W (a) teoria wyznacza granicę dokładnie, a w (b) jest przybliżeniem, bo liczymy ją w punkcie równowagi, a trajektoria krąży daleko od niego.
+W sumie AB4 jest dokładna, ale wymaga małego kroku. E2 jest stabilna przy każdym kroku, ale mało dokładna, a w (b) tłumi drgania, które powinny trwać. Stabilność zmienia się w czasie: krótkie wyjście poza obszar nie psuje rozwiązania, bo potem błędy znowu są tłumione, a psuje je dopiero długie przebywanie poza obszarem.
