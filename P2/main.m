@@ -17,7 +17,7 @@ rysuj_obszar_stabilnosci(a_E2, b_E2, [-1.5 1.5], [-1.5 1.5], 'E2');
 
 % Badania dla obu układów
 % T - przedział symulacji, T_dokl - przedział do badania dokładności
-uklady = {a(50, 20), b(100, 10)};
+uklady = {a(50, 20), b(50, 10)};
 
 for i = 1:numel(uklady)
     u = uklady{i};
@@ -25,7 +25,7 @@ for i = 1:numel(uklady)
 
     % metody jako funkcje T i h
     ab4 = @(T, h) adams_bashforth4(u.f, u.y0, T, h);
-    e2 = @(T, h) euler_dwukrokowy(u.f, u.J, u.y0, T, h);
+    e2 = @(T, h) euler_dwukrokowy(u.f, u.y0, T, h);
 
     % Rozwiązanie wzorcowe
     t_wz = linspace(0, u.T, 2001)';
@@ -56,21 +56,16 @@ for i = 1:numel(uklady)
     plot(real(h_teo_AB4*lambda_rown), imag(h_teo_AB4*lambda_rown), 'rx', ...
         'MarkerSize', 10, 'LineWidth', 2);
 
-    % Doświadczalny maksymalny krok
-    T_stab = 5 * u.T;
-    granica = 10 * max(abs(Y_wz(:)));
-    h_eks_AB4 = h_max_eksperymentalne(ab4, T_stab, 0.05, 0.01, granica);
-    fprintf('h_max doświadczalne AB4 (T = %g): %.4f\n', T_stab, h_eks_AB4);
-
+    % E2 przy dużych krokach: czy rozwiązanie zostaje ograniczone
     for h = [0.5 1 2 5]
-        [~, Y] = e2(T_stab, h);
-        fprintf('E2, h = %3.1f: rozwiązanie ograniczone: %d, max|y| = %.3f\n', ...
-            h, all(isfinite(Y(:))) && max(abs(Y(:))) < granica, max(abs(Y(:))));
+        [~, Y] = e2(u.T, h);
+        fprintf('E2, h = %3.1f: max|y| = %.3f (wzorcowe: %.3f)\n', ...
+            h, max(abs(Y(:))), max(abs(Y_wz(:))));
     end
 
-    % AB4 tuż poniżej i tuż powyżej granicy stabilności
+    % AB4 poniżej i powyżej teoretycznego h_max
     figure('Name', ['Uklad ' u.nazwa ': AB4 przy granicy stabilnosci']);
-    kroki = [0.95 1.05] * h_eks_AB4;
+    kroki = [0.95 1.1] * h_teo_AB4;
     for k = 1:2
         [t, Y] = ab4(u.T, kroki(k));
         subplot(2, 1, k);
@@ -78,12 +73,6 @@ for i = 1:numel(uklady)
         grid on; xlabel('t'); ylabel('x(t)');
         legend('wzorcowe', 'AB4');
         title(sprintf('Układ (%s), AB4, h = %.3f', u.nazwa, kroki(k)));
-    end
-
-    % Doświadczalny maksymalny krok na dłuższych przedziałach
-    for T_dl = [20 100] * u.T
-        h_dl = h_max_eksperymentalne(ab4, T_dl, 0.9*h_teo_AB4, 0.005, granica);
-        fprintf('h_max doświadczalne AB4 (T = %g): %.4f\n', T_dl, h_dl);
     end
 
     % Odległość od punktu równowagi dla h tuż poniżej i tuż powyżej h_max z teorii

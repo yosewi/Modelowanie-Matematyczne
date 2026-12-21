@@ -21,7 +21,8 @@ u.y0 = [1; 3; 2];
 u.T = T;
 u.T_dokl = T_dokl;
 
-% punkt równowagi: metoda Newtona startująca z y(T)
+% punkt równowagi: fsolve startujący z y(T)
 Y = rozwiazanie_wzorcowe(u.f, u.y0, [0 T]);
-u.y_rown = newton(@(v) u.f(0, v), @(v) u.J(0, v), Y(end, :)');
+opcje = optimset('Display', 'off', 'TolFun', 1e-12, 'TolX', 1e-12);
+u.y_rown = fsolve(@(v) u.f(0, v), Y(end, :)', opcje);
 end
