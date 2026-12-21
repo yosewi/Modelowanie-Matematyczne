@@ -1,10 +1,10 @@
 function y = newton(G, dG, y, tol, maxit)
 % Metoda Newtona dla G(y) = 0
-% G - funkcja
+% G - funkcja G(y)
 % dG - jakobian G
 % y - punkt startowy
 % tol - tolerancja (domyślnie 1e-12)
-% maxit - maks. liczba iteracji (domyślnie 50)
+% maxit - maksymalna liczba iteracji (domyślnie 50)
 
 if nargin < 4, tol = 1e-12; end
 if nargin < 5, maxit = 50; end

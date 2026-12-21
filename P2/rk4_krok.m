@@ -1,5 +1,5 @@
 function y = rk4_krok(f, t, y, h)
-% Jeden krok RK4 (start dla AB4)
+% Jeden krok RK4
 
 k1 = f(t, y);
 k2 = f(t + h/2, y + h/2*k1);

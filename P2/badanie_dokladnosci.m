@@ -1,10 +1,10 @@
 function [bledy, rzad] = badanie_dokladnosci(metoda, f, y0, T, kroki)
-% Błąd metody dla różnych h i doświadczalny rząd
-% metoda - @(T, h) zwracająca [t, Y]
+% Błąd metody dla różnych h i rząd
+% metoda - funkcja @(T, h) zwracająca [t, Y]
 % f - prawa strona
 % y0 - warunek początkowy
 % T - długość przedziału
-% kroki - badane h
+% kroki - wektor kroków h
 % bledy - błąd maksymalny dla każdego h
 % rzad - nachylenie prostej log(błąd) od log(h)
 

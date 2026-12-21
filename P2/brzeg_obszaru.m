@@ -1,5 +1,5 @@
 function z = brzeg_obszaru(a, b, M)
-% Brzeg obszaru stabilności (wzór z tablicy)
+% Brzeg obszaru stabilności metody
 % h*lambda = -sum a_k e^{-jk*phi} / sum b_k e^{-jk*phi}
 % a, b - współczynniki metody
 % M - liczba punktów (domyślnie 2000)
@@ -13,9 +13,9 @@ for i = 1:M
     licznik = 0;
     mianownik = 0;
     for k = 0:K
-        licznik = licznik + a(k+1)*exp(-1j*k*phi(i));
-        mianownik = mianownik + b(k+1)*exp(-1j*k*phi(i));
+        licznik = licznik + a(k+1)*exp(-1j*k*phi(i)); % suma a_k e^{-jkφ}
+        mianownik = mianownik + b(k+1)*exp(-1j*k*phi(i)); % suma b_k e^{-jkφ}
     end
-    z(i) = -licznik / mianownik;
+    z(i) = -licznik / mianownik; % punkt brzegu
 end
 end

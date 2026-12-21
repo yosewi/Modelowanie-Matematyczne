@@ -1,18 +1,18 @@
 function h = h_max_eksperymentalne(metoda, T, h_start, dh, granica, h_gora)
-% Największe h, przy którym rozwiązanie nie wybucha
-% metoda - @(T, h) zwracająca [t, Y]
+% Największe h, przy którym rozwiązanie pozostaje ograniczone
+% metoda - funkcja @(T, h) zwracająca [t, Y]
 % T - długość przedziału
 % h_start - krok początkowy
 % dh - co ile zwiększamy krok
-% granica - powyżej tego max|y| uznajemy wybuch
+% granica - jeśli max|y| ją przekroczy, rozwiązanie uznajemy za rozbieżne
 % h_gora - do jakiego h szukamy (domyślnie 10)
-% h - wynik, Inf jeśli zawsze stabilna
+% h - wynik (Inf, jeśli stabilna dla wszystkich h)
 
 if nargin < 6, h_gora = 10; end
 
 stabilna = @(h) czy_ograniczone(metoda, T, h, granica);
 
-% szukanie co dh
+% przeszukiwanie z krokiem dh
 h_s = h_start;
 h_n = h_s + dh;
 while stabilna(h_n)

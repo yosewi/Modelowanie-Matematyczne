@@ -74,6 +74,8 @@ h_max_eksperymentalne.m sprawdza to samo bez teorii: puszcza AB4 na prawdziwym u
 
 E2 nie wybucha, więc main.m tylko puszcza ją dla $h = 0{,}5;\ 1;\ 2;\ 5$ i wypisuje, że wynik jest ograniczony. Potem rysuje AB4 przy $0{,}95\,h_{max}$ i $1{,}05\,h_{max}$ (tuż poniżej i tuż powyżej granicy) oraz E2 przy $h = 1$.
 
+Na koniec sprawdzamy to samo na dłuższych przedziałach ($20T$ i $100T$). W (a) dodatkowo rysujemy odległość od punktu równowagi dla AB4 przy $0{,}99$ i $1{,}01$ teoretycznego $h_{max}$. Poniżej granicy rozwiązanie zbiega do punktu równowagi, a powyżej już nie: nie rozbiega się do nieskończoności, ale zostaje w nim oscylacja rzędu 1. Dlatego samo kryterium "rozwiązanie ograniczone" trochę zawyża granicę.
+
 
 Krok 7: dokładność
 
@@ -84,8 +86,8 @@ badanie_dokladnosci.m dla każdego $h$ puszcza metodę, liczy największą róż
 
 Wyniki
 
-Układ (a): punkt równowagi $(2{,}98;\ 2{,}18;\ 2{,}35)$, wartości własne $-0{,}31 \pm 0{,}90j$ i $-0{,}32$. $h_{max}$ dla AB4 z teorii 0,3875, z eksperymentu 0,3959. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,97.
+Układ (a): punkt równowagi $(2{,}98;\ 2{,}18;\ 2{,}35)$, wartości własne $-0{,}31 \pm 0{,}90j$ i $-0{,}32$. $h_{max}$ dla AB4 z teorii 0,3875, z eksperymentu 0,3959 (na dłuższych przedziałach 0,3922 i 0,3921). Powyżej 0,3875 rozwiązanie AB4 nie zbiega już do punktu równowagi. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,97.
 
-Układ (b): punkt równowagi $(1{,}06;\ 13{,}19;\ 4)$, wartości własne $0$ i $\pm 0{,}64j$. $h_{max}$ dla AB4 z teorii 0,6721, z eksperymentu 0,7188. E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,96.
+Układ (b): punkt równowagi $(1{,}06;\ 13{,}19;\ 4)$, wartości własne $0$ i $\pm 0{,}64j$. $h_{max}$ dla AB4 z teorii 0,6721, z eksperymentu 0,7188 (tyle samo na dłuższych przedziałach). E2 stabilna do $h = 5$. Rząd AB4 3,97, E2 0,96.
 
 W sumie AB4 jest dokładna, ale wymaga małego kroku. E2 jest stabilna przy każdym kroku, ale mało dokładna, a w (b) tłumi drgania, które powinny trwać. Teoria i eksperyment się zgadzają: w (a) różnica to ok. 2%, a w (b) eksperyment wychodzi trochę wyżej, bo teoria to przybliżenie liniowe wokół punktu równowagi, a trajektoria krąży daleko od niego.

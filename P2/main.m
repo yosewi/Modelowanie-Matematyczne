@@ -23,7 +23,7 @@ for i = 1:numel(uklady)
     u = uklady{i};
     fprintf('\n========== UKŁAD (%s) ==========\n', u.nazwa);
 
-    % metody zależne tylko od T i h
+    % metody jako funkcje T i h
     ab4 = @(T, h) adams_bashforth4(u.f, u.y0, T, h);
     e2 = @(T, h) euler_dwukrokowy(u.f, u.J, u.y0, T, h);
 
@@ -78,6 +78,26 @@ for i = 1:numel(uklady)
         grid on; xlabel('t'); ylabel('x(t)');
         legend('wzorcowe', 'AB4');
         title(sprintf('Układ (%s), AB4, h = %.3f', u.nazwa, kroki(k)));
+    end
+
+    % Doświadczalny maksymalny krok na dłuższych przedziałach
+    for T_dl = [20 100] * u.T
+        h_dl = h_max_eksperymentalne(ab4, T_dl, 0.9*h_teo_AB4, 0.005, granica);
+        fprintf('h_max doświadczalne AB4 (T = %g): %.4f\n', T_dl, h_dl);
+    end
+
+    % Odległość od punktu równowagi dla h tuż poniżej i tuż powyżej h_max z teorii
+    % (tylko (a), bo w (b) rozwiązanie nie zbiega do punktu równowagi)
+    if u.nazwa == 'a'
+        figure('Name', 'Uklad a: dlugi przedzial');
+        for k = [0.99 1.01]
+            [t, Y] = ab4(40 * u.T, k * h_teo_AB4);
+            semilogy(t, max(abs(Y - u.y_rown'), [], 2));
+            hold on
+        end
+        grid on; xlabel('t'); ylabel('max|y - y_{rown}|');
+        legend('h = 0,99 h_{max}', 'h = 1,01 h_{max}');
+        title('Układ (a): AB4 na długim przedziale');
     end
 
     % E2 przy dużym kroku

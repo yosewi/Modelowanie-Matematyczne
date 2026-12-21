@@ -21,7 +21,7 @@ u.y0 = [1; 3; 2];
 u.T = T;
 u.T_dokl = T_dokl;
 
-% punkt równowagi: stan w chwili T doprecyzowany Newtonem
+% punkt równowagi: metoda Newtona startująca z y(T)
 Y = rozwiazanie_wzorcowe(u.f, u.y0, [0 T]);
 u.y_rown = newton(@(v) u.f(0, v), @(v) u.J(0, v), Y(end, :)');
 end

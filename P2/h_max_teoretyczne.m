@@ -3,15 +3,16 @@ function h = h_max_teoretyczne(a, b, lambda, h_gora)
 % a, b - współczynniki metody
 % lambda - wartości własne jakobianu
 % h_gora - do jakiego h szukamy (domyślnie 10)
-% h - wynik, Inf jeśli zawsze stabilna
+% h - wynik (Inf, jeśli stabilna dla wszystkich h)
 
 if nargin < 4, h_gora = 10; end
 
-lambda = lambda(abs(lambda) > 1e-10); % bez lambda = 0
+lambda = lambda(abs(lambda) > 1e-10); % pomijamy zerowe wartości własne
 
+% czy dla kroku h wszystkie wartości własne są stabilne
 stabilna = @(h) all(arrayfun(@(l) max_pierwiastek(a, b, h*l), lambda) < 1 + 1e-9);
 
-% szukanie co dh
+% przeszukiwanie z krokiem dh
 dh = h_gora / 1000;
 h_s = 0;
 h_n = NaN;
